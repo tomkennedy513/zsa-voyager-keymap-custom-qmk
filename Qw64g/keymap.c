@@ -5,43 +5,18 @@
 #define ZSA_SAFE_RANGE SAFE_RANGE
 #endif
 
-// Layer definitions
-enum layers { _MAIN = 0, _SYM, _NAV, _NUM, _MOUSE, _CTRL };
-
 enum custom_keycodes {
   RGB_SLD = ZSA_SAFE_RANGE,
-  DRAG_SCROLL,
-  TOGGLE_SCROLL,
-  NAVIGATOR_INC_CPI,
-  NAVIGATOR_DEC_CPI,
-  NAVIGATOR_TURBO,
-  NAVIGATOR_AIM,
-  OS_SYM,
-  OS_NAV,
 };
 
-// Layer states
-typedef enum {
-  LAYER_OFF,         // Layer inactive
-  LAYER_HELD,        // Layer key is being held, no other key pressed yet
-  LAYER_HELD_USED,   // Layer key is being held, another key was pressed
-  LAYER_STICKY,      // Layer was tapped, waiting for a key press
-  LAYER_STICKY_USED, // Layer is sticky and a key was pressed, waiting for
-                     // release
-} layer_mode_t;
 
-static layer_mode_t sym_mode = LAYER_OFF;
-static layer_mode_t nav_mode = LAYER_OFF;
 
-// Timeout tracking
-static uint16_t sym_timer = 0;
-static uint16_t nav_timer = 0;
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [0] = LAYOUT_voyager(
     KC_TRANSPARENT, KC_1,           KC_2,           KC_3,           KC_4,           KC_5,                                           KC_6,           KC_7,           KC_8,           KC_9,           KC_0,           KC_TRANSPARENT, 
     KC_TRANSPARENT, KC_Q,           KC_W,           KC_E,           KC_R,           KC_T,                                           KC_Y,           KC_U,           KC_I,           KC_O,           KC_P,           KC_TRANSPARENT, 
-    TT(4),          KC_A,           KC_S,           KC_D,           KC_F,           KC_G,                                           KC_H,           KC_J,           KC_K,           KC_L,           QK_REPEAT_KEY,  KC_TRANSPARENT, 
+    TT(4),          KC_A,           KC_S,           KC_D,           KC_F,           KC_G,                                           KC_H,           KC_J,           KC_K,           KC_L,           KC_NO,          KC_TRANSPARENT, 
     KC_TRANSPARENT, KC_Z,           KC_X,           KC_C,           KC_V,           KC_B,                                           KC_N,           KC_M,           KC_COMMA,       KC_DOT,         KC_QUOTE,       KC_TRANSPARENT, 
                                                     OSM(MOD_LSFT),  OSL(1),                                         OSL(2),         KC_SPACE
   ),
@@ -82,8 +57,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   ),
 };
 
-const uint16_t PROGMEM combo0[] = {OS_NAV, KC_SPACE, COMBO_END};
-const uint16_t PROGMEM combo1[] = {OS_SYM, OSM(MOD_LSFT), COMBO_END};
+
+const uint16_t PROGMEM combo0[] = { OSL(2), KC_SPACE, COMBO_END};
+const uint16_t PROGMEM combo1[] = { OSL(1), OSM(MOD_LSFT), COMBO_END};
 
 combo_t key_combos[COMBO_COUNT] = {
     COMBO(combo0, OSL(5)),
@@ -91,82 +67,37 @@ combo_t key_combos[COMBO_COUNT] = {
 };
 
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
-  switch (keycode) {
-  case KC_SPACE:
-    return TAPPING_TERM - 25;
-  default:
-    return TAPPING_TERM;
-  }
+    switch (keycode) {
+        case KC_SPACE:
+            return TAPPING_TERM -25;
+        default:
+            return TAPPING_TERM;
+    }
 }
+
 
 extern rgb_config_t rgb_matrix_config;
 
 RGB hsv_to_rgb_with_value(HSV hsv) {
-  RGB rgb = hsv_to_rgb(hsv);
+  RGB rgb = hsv_to_rgb( hsv );
   float f = (float)rgb_matrix_config.hsv.v / UINT8_MAX;
-  return (RGB){f * rgb.r, f * rgb.g, f * rgb.b};
+  return (RGB){ f * rgb.r, f * rgb.g, f * rgb.b };
 }
 
-void keyboard_post_init_user(void) { rgb_matrix_enable(); }
+void keyboard_post_init_user(void) {
+  rgb_matrix_enable();
+}
 
 const uint8_t PROGMEM ledmap[][RGB_MATRIX_LED_COUNT][3] = {
     [0] = { {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {86,158,169}, {93,161,161}, {101,164,152}, {109,168,144}, {118,172,136}, {118,172,136}, {118,172,136}, {118,172,136}, {118,172,136}, {118,172,136}, {118,172,136}, {118,172,136}, {118,172,136}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {80,178,177}, {86,158,169}, {80,178,177}, {118,172,136}, {109,168,144}, {101,164,152}, {93,161,161}, {80,178,177}, {80,178,177}, {118,172,136}, {118,172,136}, {118,172,136}, {118,172,136}, {118,172,136}, {118,172,136}, {118,172,136}, {118,172,136} },
 
-    [1] = {{0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {94, 218, 139},
-           {94, 218, 139},  {94, 218, 139},  {94, 218, 139},  {152, 255, 255},
-           {0, 0, 0},       {94, 218, 139},  {94, 218, 139},  {238, 254, 255},
-           {238, 254, 255}, {188, 255, 255}, {0, 0, 0},       {94, 218, 139},
-           {215, 218, 204}, {215, 218, 204}, {41, 255, 255},  {131, 255, 255},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {152, 255, 255}, {74, 89, 255},   {121, 218, 204}, {0, 218, 204},
-           {0, 218, 204},   {0, 0, 0},       {188, 255, 255}, {238, 254, 255},
-           {21, 255, 255},  {21, 255, 255},  {121, 218, 204}, {0, 0, 0},
-           {131, 255, 255}, {41, 255, 255},  {185, 157, 204}, {185, 157, 204},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0}},
+    [1] = { {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {94,218,139}, {94,218,139}, {94,218,139}, {94,218,139}, {152,255,255}, {0,0,0}, {94,218,139}, {94,218,139}, {238,254,255}, {238,254,255}, {188,255,255}, {0,0,0}, {94,218,139}, {215,218,204}, {215,218,204}, {41,255,255}, {131,255,255}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {152,255,255}, {74,89,255}, {121,218,204}, {0,218,204}, {0,218,204}, {0,0,0}, {188,255,255}, {238,254,255}, {21,255,255}, {21,255,255}, {121,218,204}, {0,0,0}, {131,255,255}, {41,255,255}, {185,157,204}, {185,157,204}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0} },
 
-    [2] = {{0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {0, 0, 0},       {161, 198, 230}, {161, 198, 230}, {161, 198, 230},
-           {161, 198, 230}, {80, 178, 177},  {0, 0, 0},       {0, 0, 0},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {193, 255, 255}, {41, 255, 255},  {41, 255, 255},  {193, 255, 255},
-           {161, 198, 230}, {0, 0, 0},       {90, 218, 204},  {90, 218, 204},
-           {90, 218, 204},  {90, 218, 204},  {161, 198, 230}, {0, 0, 0},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {161, 198, 230}, {0, 0, 0},       {0, 0, 0},       {0, 0, 0}},
+    [2] = { {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {161,198,230}, {161,198,230}, {161,198,230}, {161,198,230}, {80,178,177}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {193,255,255}, {41,255,255}, {41,255,255}, {193,255,255}, {161,198,230}, {0,0,0}, {90,218,204}, {90,218,204}, {90,218,204}, {90,218,204}, {161,198,230}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {161,198,230}, {0,0,0}, {0,0,0}, {0,0,0} },
 
-    [3] = {{0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {25, 255, 255},
-           {25, 255, 255},  {25, 255, 255},  {25, 255, 255},  {25, 255, 255},
-           {0, 0, 0},       {77, 255, 255},  {77, 255, 255},  {77, 255, 255},
-           {77, 255, 255},  {215, 218, 204}, {0, 0, 0},       {215, 218, 204},
-           {215, 218, 204}, {215, 218, 204}, {215, 218, 204}, {215, 218, 204},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {25, 255, 255},  {25, 255, 255},  {25, 255, 255},  {25, 255, 255},
-           {25, 255, 255},  {0, 0, 0},       {215, 218, 204}, {77, 255, 255},
-           {77, 255, 255},  {77, 255, 255},  {77, 255, 255},  {0, 0, 0},
-           {215, 218, 204}, {215, 218, 204}, {215, 218, 204}, {215, 218, 204},
-           {215, 218, 204}, {0, 0, 0},       {0, 0, 0},       {0, 0, 0}},
+    [3] = { {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {25,255,255}, {25,255,255}, {25,255,255}, {25,255,255}, {25,255,255}, {0,0,0}, {77,255,255}, {77,255,255}, {77,255,255}, {77,255,255}, {215,218,204}, {0,0,0}, {215,218,204}, {215,218,204}, {215,218,204}, {215,218,204}, {215,218,204}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {25,255,255}, {25,255,255}, {25,255,255}, {25,255,255}, {25,255,255}, {0,0,0}, {215,218,204}, {77,255,255}, {77,255,255}, {77,255,255}, {77,255,255}, {0,0,0}, {215,218,204}, {215,218,204}, {215,218,204}, {215,218,204}, {215,218,204}, {0,0,0}, {0,0,0}, {0,0,0} },
 
-    [4] = {{0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {238, 254, 255},
-           {238, 254, 255}, {238, 254, 255}, {238, 254, 255}, {0, 0, 0},
-           {80, 178, 177},  {137, 225, 250}, {137, 225, 250}, {137, 225, 250},
-           {137, 225, 250}, {137, 225, 250}, {0, 0, 0},       {238, 254, 255},
-           {238, 254, 255}, {238, 254, 255}, {238, 254, 255}, {118, 172, 136},
-           {238, 254, 255}, {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {0, 0, 0},       {80, 178, 177},  {80, 178, 177},  {161, 198, 230},
-           {161, 198, 230}, {0, 0, 0},       {0, 0, 0},       {21, 255, 255},
-           {21, 255, 255},  {21, 255, 255},  {21, 255, 255},  {0, 0, 0},
-           {137, 225, 250}, {0, 0, 0},       {0, 0, 0},       {0, 0, 0},
-           {0, 0, 0},       {0, 0, 0},       {0, 0, 0},       {0, 0, 0}},
+    [4] = { {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {238,254,255}, {238,254,255}, {238,254,255}, {238,254,255}, {0,0,0}, {80,178,177}, {137,225,250}, {137,225,250}, {137,225,250}, {137,225,250}, {137,225,250}, {0,0,0}, {238,254,255}, {238,254,255}, {238,254,255}, {238,254,255}, {118,172,136}, {238,254,255}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {80,178,177}, {80,178,177}, {161,198,230}, {161,198,230}, {0,0,0}, {0,0,0}, {21,255,255}, {21,255,255}, {21,255,255}, {21,255,255}, {0,0,0}, {137,225,250}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0} },
 
     [5] = { {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {41,255,255}, {0,245,245}, {74,255,255}, {27,239,227}, {0,0,0}, {0,0,0}, {193,255,255}, {193,255,255}, {193,255,255}, {27,239,227}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {74,89,255}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {27,239,227}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {27,239,227}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0}, {0,0,0} },
 
@@ -175,47 +106,47 @@ const uint8_t PROGMEM ledmap[][RGB_MATRIX_LED_COUNT][3] = {
 void set_layer_color(int layer) {
   for (int i = 0; i < RGB_MATRIX_LED_COUNT; i++) {
     HSV hsv = {
-        .h = pgm_read_byte(&ledmap[layer][i][0]),
-        .s = pgm_read_byte(&ledmap[layer][i][1]),
-        .v = pgm_read_byte(&ledmap[layer][i][2]),
+      .h = pgm_read_byte(&ledmap[layer][i][0]),
+      .s = pgm_read_byte(&ledmap[layer][i][1]),
+      .v = pgm_read_byte(&ledmap[layer][i][2]),
     };
     if (!hsv.h && !hsv.s && !hsv.v) {
-      rgb_matrix_set_color(i, 0, 0, 0);
+        rgb_matrix_set_color( i, 0, 0, 0 );
     } else {
-      RGB rgb = hsv_to_rgb_with_value(hsv);
-      rgb_matrix_set_color(i, rgb.r, rgb.g, rgb.b);
+        RGB rgb = hsv_to_rgb_with_value(hsv);
+        rgb_matrix_set_color(i, rgb.r, rgb.g, rgb.b);
     }
   }
 }
 
 bool rgb_matrix_indicators_user(void) {
   if (rawhid_state.rgb_control) {
-    return false;
+      return false;
   }
-  if (!keyboard_config.disable_layer_led) {
+  if (!keyboard_config.disable_layer_led) { 
     switch (biton32(layer_state)) {
-    case 0:
-      set_layer_color(0);
-      break;
-    case 1:
-      set_layer_color(1);
-      break;
-    case 2:
-      set_layer_color(2);
-      break;
-    case 3:
-      set_layer_color(3);
-      break;
-    case 4:
-      set_layer_color(4);
-      break;
-    case 5:
-      set_layer_color(5);
-      break;
-    default:
-      if (rgb_matrix_get_flags() == LED_FLAG_NONE) {
-        rgb_matrix_set_color_all(0, 0, 0);
-      }
+      case 0:
+        set_layer_color(0);
+        break;
+      case 1:
+        set_layer_color(1);
+        break;
+      case 2:
+        set_layer_color(2);
+        break;
+      case 3:
+        set_layer_color(3);
+        break;
+      case 4:
+        set_layer_color(4);
+        break;
+      case 5:
+        set_layer_color(5);
+        break;
+     default:
+        if (rgb_matrix_get_flags() == LED_FLAG_NONE) {
+          rgb_matrix_set_color_all(0, 0, 0);
+        }
     }
   } else {
     if (rgb_matrix_get_flags() == LED_FLAG_NONE) {
@@ -252,56 +183,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
       if (record->event.pressed) {
         rgblight_mode(1);
       }
-    }
-    return true;
-  }
-  // For non-layer keys (including OSMs)
-  if (keycode != OS_SYM && keycode != OS_NAV) {
-    if (record->event.pressed) {
-      // Mark held layers as "used"
-      if (sym_mode == LAYER_HELD)
-        sym_mode = LAYER_HELD_USED;
-      if (nav_mode == LAYER_HELD)
-        nav_mode = LAYER_HELD_USED;
-      // Mark sticky layers as "used" - ready to deactivate on release
-      if (sym_mode == LAYER_STICKY)
-        sym_mode = LAYER_STICKY_USED;
-      if (nav_mode == LAYER_STICKY)
-        nav_mode = LAYER_STICKY_USED;
-    } else {
-      // On release, clear if we pressed a key while sticky
-      if (sym_mode == LAYER_STICKY_USED) {
-        sym_mode = LAYER_OFF;
-        layer_off(_SYM);
-      }
-      if (nav_mode == LAYER_STICKY_USED) {
-        nav_mode = LAYER_OFF;
-        layer_off(_NAV);
-      }
-    }
+      return false;
   }
   return true;
-}
-
-layer_state_t layer_state_set_user(layer_state_t state) {
-  return update_tri_layer_state(state, _SYM, _NAV, _NUM);
-}
-
-// Matrix scan function to check for timeouts
-void matrix_scan_user(void) {
-  // Check SYM layer timeout
-  if (sym_mode == LAYER_STICKY || sym_mode == LAYER_STICKY_USED) {
-    if (timer_elapsed(sym_timer) > ONESHOT_LAYER_TIMEOUT) {
-      sym_mode = LAYER_OFF;
-      layer_off(_SYM);
-    }
-  }
-
-  // Check NAV layer timeout
-  if (nav_mode == LAYER_STICKY || nav_mode == LAYER_STICKY_USED) {
-    if (timer_elapsed(nav_timer) > ONESHOT_LAYER_TIMEOUT) {
-      nav_mode = LAYER_OFF;
-      layer_off(_NAV);
-    }
-  }
 }
