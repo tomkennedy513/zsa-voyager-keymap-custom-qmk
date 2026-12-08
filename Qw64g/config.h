@@ -65,3 +65,22 @@
 #undef ENABLE_RGB_MATRIX_STARLIGHT_DUAL_HUE
 #undef ENABLE_RGB_MATRIX_STARLIGHT_DUAL_SAT
 #undef ENABLE_RGB_MATRIX_RIVERFLOW
+
+//custom stuff below
+// Enable one-shot mod timeout
+// This applies to OSM(MOD_LSFT), OSM(MOD_LCTL), etc.
+#define ONESHOT_TIMEOUT 3000  // 3 seconds (3000ms)
+
+// Optional: Configure one-shot layer timeout separately
+#define ONESHOT_LAYER_TIMEOUT 3000  // 3 seconds (3000ms)
+
+#ifndef TAPPING_TERM
+#define TAPPING_TERM 120
+#endif
+
+#define PERMISSIVE_HOLD
+
+// Tri-layer: SYM (1) + NAV (2) = NUM (3)
+#define TRI_LAYER_LOWER_LAYER 1
+#define TRI_LAYER_UPPER_LAYER 2
+#define TRI_LAYER_ADJUST_LAYER 3
